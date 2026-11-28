@@ -124,6 +124,10 @@ gh workflow run deploy.yml --ref master
 ```
 Beware that pushing and dispatching together starts two concurrent runs, both of which deploy.
 
+**Actions are pinned by commit SHA** (`uses: owner/action@<sha> # vX.Y.Z`), never by a moving tag. When adding or bumping an action, resolve the release tag to its commit (`gh api repos/<owner>/<action>/git/ref/tags/<tag>`, dereferencing annotated tags) and keep the version comment: Dependabot reads it to propose updates.
+
+**Dependabot** (`.github/dependabot.yml`) opens weekly PRs for GitHub Actions, npm (pnpm) and Composer, grouping minor/patch bumps per ecosystem and waiting 7 days after a release (`cooldown`). `deploy.yml` ignores `dependabot/**` branches (they have no deploy secrets); `ci.yml` runs the frontend and PHP tests on every pull request instead, without secrets.
+
 **Verifying a deploy — use the right URL.** The live site is `https://biosecurity.world`, and the Pages project's own subdomain is `https://biosecurity-world-966.pages.dev` (note the suffix; wrangler prints it at the end of the deploy step). `biosecurity-world.pages.dev` is a *different* project serving a stale copy — and it answers `200` with fallback HTML even for paths that do not exist, so checking it will silently mislead you. When verifying an asset, assert on the content type and size, not just the status code:
 ```bash
 curl -s -o /dev/null -w '%{http_code} %{content_type} %{size_download}\n' https://biosecurity.world/fonts/space-grotesk-latin.woff2

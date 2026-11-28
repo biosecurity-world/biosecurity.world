@@ -1,0 +1,51 @@
+# Weekly dependency updates. Each ecosystem gets one grouped PR for
+# minor/patch bumps; majors arrive as separate PRs so they can be reviewed
+# on their own. Tests run on these PRs through ci.yml (deploy.yml ignores
+# dependabot/** branches, which have no access to the deploy secrets).
+#
+# `cooldown` waits a few days after a release before proposing it, so a
+# compromised version that gets yanked quickly never reaches a PR.
+version: 2
+updates:
+  # Actions are pinned by commit SHA with a `# vX.Y.Z` comment; Dependabot
+  # updates both the SHA and the comment.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: tuesday
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "ci"
+    groups:
+      github-actions:
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm # also handles pnpm-lock.yaml
+    directory: /
+    schedule:
+      interval: weekly
+      day: tuesday
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "deps"
+    groups:
+      npm-minor-patch:
+        update-types: [minor, patch]
+
+  # Resolution follows config.platform.php in composer.json, so updates stay
+  # installable on the CI's PHP 8.3.
+  - package-ecosystem: composer
+    directory: /
+    schedule:
+      interval: weekly
+      day: tuesday
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "deps"
+    groups:
+      composer-minor-patch:
+        update-types: [minor, patch]

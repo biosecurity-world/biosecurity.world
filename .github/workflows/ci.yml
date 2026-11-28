@@ -1,0 +1,58 @@
+name: ci
+
+# Tests only, no secrets and no deploy: gives pull requests (Dependabot's in
+# particular) a check before merge. deploy.yml re-runs the same tests on
+# master before shipping.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository code
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - uses: cachix/install-nix-action@ba0dd844c9180cbf77aa72a116d6fbc515d0e87b # v27
+
+      - name: Setup Node
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: "22"
+
+      - name: Setup pnpm
+        run: |
+          corepack enable
+          corepack prepare pnpm@10.30.3 --activate
+
+      - name: Install node dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check frontend
+        run: pnpm test
+
+      - name: Build assets
+        run: pnpm build
+
+      - name: Cache composer packages
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        env:
+          cache-name: cache-composer-packages
+        with:
+          path: ~/.composer-store
+          key: build-${{ env.cache-name }}-${{ hashFiles('composer.lock') }}
+
+      - name: Install PHP dependencies
+        run: nix develop --ignore-environment --keep COMPOSER_HOME --command composer install -o
+        env:
+          COMPOSER_HOME: ~/.composer-store
+
+      - name: Check PHP
+        run: nix develop --ignore-environment --keep COMPOSER_HOME --command composer test
+        env:
+          COMPOSER_HOME: ~/.composer-store
