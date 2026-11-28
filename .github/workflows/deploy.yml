@@ -111,6 +111,9 @@ jobs:
       - name: Copy robots.txt into dist
         run: cp public/robots.txt dist/robots.txt
 
+      - name: Copy security headers into dist
+        run: cp public/_headers dist/_headers
+
       - name: Generate sitemap
         run: nix develop --ignore-environment --command php artisan app:generate-sitemap dist/sitemap.xml
         env:

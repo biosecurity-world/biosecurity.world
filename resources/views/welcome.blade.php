@@ -11,49 +11,13 @@
     :json-ld="$jsonLd"
 >
     <x-slot:head>
-        <script>
-            {{-- format-ignore-start --}}
-            window.nodes = @json($nodes);
-            window.filterData = @json($filterData);
-            {{-- format-ignore-end --}}// Collapsible band toggle functionality
-            document.addEventListener("DOMContentLoaded", function () {
-                function setupToggle(toggleId, contentId, chevronId, hintId) {
-                    const toggle = document.getElementById(toggleId)
-                    const content = document.getElementById(contentId)
-                    const chevron = document.getElementById(chevronId)
-                    const hint = document.getElementById(hintId)
+        {{-- Page data ships as inert JSON (read by page-data.ts) so the CSP can forbid inline scripts. --}}
+        {{-- The json directive's default HEX flags keep a stray "</script>" in Notion copy from breaking out of the tag. --}}
+        {{-- format-ignore-start --}}
+        <script type="application/json" id="map-nodes">@json($nodes)</script>
+        <script type="application/json" id="map-filter-data">@json($filterData)</script>
+        {{-- format-ignore-end --}}
 
-                    if (toggle && content && chevron) {
-                        toggle.addEventListener("click", function () {
-                            const isExpanded = toggle.getAttribute("aria-expanded") === "true"
-                            toggle.setAttribute("aria-expanded", !isExpanded)
-                            content.classList.toggle("hidden")
-                            chevron.style.transform = isExpanded ? "" : "rotate(180deg)"
-                            if (hint) {
-                                hint.textContent = isExpanded ? "(click to expand)" : "(click to collapse)"
-                            }
-                        })
-                    }
-                }
-
-                setupToggle("filters-toggle", "filters-content", "filters-chevron", "filters-hint")
-                setupToggle("faq-toggle", "faq-content", "faq-chevron", "faq-hint")
-
-                // Collapsed location pills: "+ N…" reveals the rest of a region's locations
-                document.querySelectorAll(".location-more-toggle").forEach(function (btn) {
-                    btn.addEventListener("click", function () {
-                        const expanded = btn.getAttribute("aria-expanded") === "true"
-                        btn.closest("ul")
-                            .querySelectorAll(".location-overflow")
-                            .forEach(function (li) {
-                                li.classList.toggle("hidden", expanded)
-                            })
-                        btn.setAttribute("aria-expanded", String(!expanded))
-                        btn.textContent = expanded ? btn.dataset.moreLabel : "− less"
-                    })
-                })
-            })
-        </script>
 
         @vite ("resources/js/map.ts")
     </x-slot:head>

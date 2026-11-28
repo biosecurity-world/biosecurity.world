@@ -1,3 +1,7 @@
+// Keep these two first: page-data must run before anything reads window.nodes,
+// and welcome-ui stays independent of the map code below.
+import "@/page-data"
+import "@/welcome-ui"
 import {select} from "d3"
 import Panzoom from "@panzoom/panzoom"
 import {changeAppState, debug} from "@/utils"

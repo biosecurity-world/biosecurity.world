@@ -67,6 +67,8 @@ Map colors live in `layout.ts` (`HIGH_LEVEL_CATEGORIES`), not in CSS: each zone 
 
 ### Frontend (`resources/js/`)
 
+- `page-data.ts` - First import of `map.ts`: reads `#map-nodes` / `#map-filter-data` (`<script type="application/json">` blocks in `welcome.blade.php`) into `window.nodes` / `window.filterData`
+- `welcome-ui.ts` - Collapsible bands and location "+ N…" toggles
 - `map.ts` - Main entry point: loads the map partial, initializes Panzoom, sets up filter store, handles entry open/close
 - `filters.ts` - `FiltersState` class managing bitmask-based filters with URL query param sync. `shouldFilterEntry()` uses bitwise AND to check activity/focus/domain matches
 - `layout.ts` - Nested box layout renderer. Builds HTML-in-SVG (via foreignObject) with high-level category boxes (Prevention, Detection, Response, Transversal) containing subcategory boxes and entry pills
@@ -84,17 +86,21 @@ Filters use bitmasks for fast matching. Each activity and intervention focus is 
 
 ### UI Patterns
 
-- **Collapsible bands**: Filter panel and FAQ section use a reusable `setupToggle(toggleId, contentId, chevronId, hintId)` pattern in `welcome.blade.php` inline JS
+- **Collapsible bands**: Filter panel and FAQ section use a reusable `setupToggle(toggleId, contentId, chevronId, hintId)` pattern in `resources/js/welcome-ui.ts`
 - **Filter pill click behavior**: Three-state logic for focus and location pills: (1) all checked → click one = exclusive select; (2) not all checked → click = additive toggle; (3) only this one checked → click = re-enable all. Activity pills use a simpler exclusive-only pattern.
 - **Region/category label click**: Clicking a region label (Locations) or category label (Intervention focuses) keeps only that group active; clicking again re-enables all. This is distinct from the master checkbox which toggles the group on/off.
 - **Top-level location pills** (Global, Remote): Simple independent toggles, not affected by exclusive click behavior on region locations. Marked with `data-top-level="true"`.
 - **Country vs city display**: Within each region, locations are sorted country-first (each country followed by its cities). Countries are styled with `uppercase` text and `rounded-md` shape; cities use the default pill style. The `LocationHint` model has `isCountry()`, `parentCountryLabel()`, and `CITY_TO_COUNTRY` mapping.
 - **Location region layout**: Regions flow through a CSS multi-column container (`columns-1 sm:columns-2 md:columns-3`), each wrapper using `break-inside-avoid` so a region is never split across columns.
-- **Collapsed location pills**: A region with more than 8 locations renders only its first 6; the rest get `.location-overflow hidden` and a `.location-more-toggle` button labelled `+ N…` reveals them (toggling to `− less`). The handler lives in the `welcome.blade.php` inline JS. Hidden pills stay checked and keep their `data-global-offset`, so collapsing never changes the filter bitmask.
+- **Collapsed location pills**: A region with more than 8 locations renders only its first 6; the rest get `.location-overflow hidden` and a `.location-more-toggle` button labelled `+ N…` reveals them (toggling to `− less`). The handler lives in `resources/js/welcome-ui.ts`. Hidden pills stay checked and keep their `data-global-offset`, so collapsing never changes the filter bitmask.
 - **Proportional focus columns**: The intervention-focus grid does not use equal thirds. `ShowWelcomeController` computes `$focusColumns` — one `fr` value per category, weighted by the total label length of its pills plus `PILL_BASE_WIDTH` per pill — and the view feeds it through `style="--focus-columns: …"` + `md:grid-cols-(--focus-columns)`. This keeps a short category (Detection, 4 pills) from reserving a full third. `fr` keeps min-content as its floor, so headings never get crushed, and the ratio adapts on its own when focuses are added in Notion.
 - **Entry detail panel**: Left-side overlay loaded via AJAX from `/partials/entries/{entrygroup}/{entry}`. Closes on cross button or clicking outside
 - **Result counter**: The filter band shows `X / total organizations`. `map.ts` recomputes `X` on every filter change by counting distinct `data-entry` values carrying `.matches-filters` — an entry listed under several categories counts once, so this number is lower than the number of pills drawn on the map.
 - **Prettier compatibility**: Inline links in `<p>` tags use `<!-- prettier-ignore -->` to prevent Prettier from adding whitespace around `<a>` tags
+
+### Security headers (`public/_headers`)
+
+Cloudflare Pages applies `public/_headers` (CSP, HSTS, `X-Frame-Options`, COOP, `Permissions-Policy`). `bare` does not copy it, so `deploy.yml` copies it into `dist/` like the fonts and CSV. The CSP has `script-src 'self'` with **no inline scripts**: never add an inline `<script>` or `on*=` handler — put code in a Vite module and page data in a `<script type="application/json">` block. Loading a new third-party host (script, image, font, `fetch`) means extending the policy. To test it locally, export with `bare` and serve `dist/` with `wrangler pages dev dist`; `php artisan serve` does not apply `_headers`.
 
 ### Routes (`routes/web.php`)
 
