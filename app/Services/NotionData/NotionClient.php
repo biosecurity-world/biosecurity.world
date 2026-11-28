@@ -41,6 +41,14 @@ class NotionClient
         return cache()->rememberForever('database', fn () => $this->client->databases()->find($this->databaseId));
     }
 
+    /** Drop the cached Notion responses and tree so the next call fetches fresh pages. */
+    public function forgetCache(): void
+    {
+        cache()->forget('database');
+        cache()->forget('pages');
+        cache()->forget('tree_with_state');
+    }
+
     /** @return Page[] */
     public function rawPages(): array
     {

@@ -80,6 +80,10 @@ jobs:
           echo "NOTION_TOKEN=${{ secrets.NOTION_TOKEN }}" >> .env
           echo "LOGO_DEV_TOKEN=${{ secrets.LOGO_DEV_TOKEN }}" >> .env
 
+      # Must run before anything builds the tree: the hydrator only uses logos already on disk.
+      - name: Download Notion icons as entry logos
+        run: nix develop --ignore-environment --command php artisan app:sync-logos
+
       - name: Export entries CSV
         run: nix develop --ignore-environment --command php artisan app:export-data
 
@@ -110,6 +114,11 @@ jobs:
         run: |
           mkdir -p dist/fonts
           cp public/fonts/*.woff2 dist/fonts/
+
+      - name: Copy entry logos into dist
+        run: |
+          mkdir -p dist/logos
+          find public/logos -name '*.png' -exec cp {} dist/logos/ \;
 
       - name: Copy robots.txt into dist
         run: cp public/robots.txt dist/robots.txt

@@ -47,7 +47,9 @@ Notion Database → NotionClient → Hydrator → Domain Models → Tree → Con
 
 ### Logos
 
-Logos are fetched from `logo.dev` API using the domain from entry URLs. Requires `LOGO_DEV_TOKEN` in `.env`.
+An entry's logo is its **Notion page icon**, self-hosted under `/logos/`. Notion only returns signed icon URLs that expire about an hour later, so `php artisan app:sync-logos` downloads every icon into `public/logos/{pageId}.png` (gitignored), resized to at most 128px with GD. It clears the Notion cache first and must run **before** anything builds the tree, because `Hydrator` only picks a logo whose file already exists (`LogoStore::find`). `deploy.yml` runs it before the CSV export and copies `public/logos/*.png` into `dist/logos/`, since `bare` does not copy arbitrary `public/` files.
+
+Entries without a usable icon (none, emoji, SVG, smaller than 32px, download failure) fall back to the `logo.dev` API using the domain from the entry URL. Requires `LOGO_DEV_TOKEN` in `.env`. To fix a logo, change the page icon in Notion — prefer an uploaded square PNG over a link to an external image, which can break.
 
 ### Domain Models (`app/Services/NotionData/Models/`)
 

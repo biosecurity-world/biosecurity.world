@@ -5,7 +5,8 @@
 # - script-src 'self': no inline scripts. Page data ships as <script type="application/json">
 #   (not executable, so not subject to CSP) and is read by resources/js/page-data.ts.
 # - style-src 'unsafe-inline': Blade views and layout.ts use inline style attributes.
-# - img-src https://img.logo.dev: entry logos.
+# - img-src 'self': entry logos self-hosted from Notion page icons (/logos/, see app:sync-logos).
+# - img-src https://img.logo.dev: fallback logos for entries without a usable Notion icon.
 # Adding a third-party script, font, image host or fetch target means updating this policy.
 /*
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://img.logo.dev; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'

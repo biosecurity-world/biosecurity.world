@@ -241,7 +241,9 @@ class Hydrator
         $domain = parse_url($data['link'], PHP_URL_HOST);
         $configuredToken = config('services.logo_dev.token');
         $token = is_string($configuredToken) ? $configuredToken : '';
-        $data['logo'] = new Logo("https://img.logo.dev/{$domain}?token={$token}&size=128&format=png");
+        // Prefer the Notion page icon (downloaded by app:sync-logos), fall back to logo.dev.
+        $data['logo'] = LogoStore::find($page->id)
+            ?? new Logo("https://img.logo.dev/{$domain}?token={$token}&size=128&format=png");
 
         return new Entry(...$data);
     }
