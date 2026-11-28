@@ -49,7 +49,7 @@ class ReportHydrationErrors extends Command
                 $report .= "\n";
             });
 
-        $path = $this->argument('path') ?? 'report.md';
+        $path = $this->input()->string('path')->toString() ?: 'report.md';
         file_put_contents($path, <<<MD
 # Report: possible problems in Notion
 

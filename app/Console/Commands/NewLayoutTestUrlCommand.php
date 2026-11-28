@@ -17,8 +17,8 @@ class NewLayoutTestUrlCommand extends Command
             return 1;
         }
 
-        $delta = $this->evalExpr($this->argument('delta'));
-        $theta = $this->evalExpr($this->argument('theta'));
+        $delta = $this->evalExpr($this->input()->string('delta')->toString());
+        $theta = $this->evalExpr($this->input()->string('theta')->toString());
         $length = $this->argument('length') ?? 100;
         $width = $this->argument('width') ?? 20;
 
