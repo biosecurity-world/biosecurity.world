@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-@plugin '@tailwindcss/forms';
+@plugin "@tailwindcss/forms";
 
 /* Space Grotesk is a variable font: one file per subset covers every weight. */
 @font-face {
