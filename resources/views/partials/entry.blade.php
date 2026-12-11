@@ -171,7 +171,7 @@
         </div>
     </div>
     <div class="border-sand-300 bg-card space-x-2 rounded-br-3xl border-t px-6 py-2">
-        <a class="text-ink-muted inline-flex text-sm underline" href="{{ $entry->notionUrl() }}">
+        <a class="text-ink-muted inline-flex text-sm underline" href="{{ $entry->publicUrl() }}">
             <span class="mr-0.5">Open in Notion</span>
             <svg
                 xmlns="http://www.w3.org/2000/svg"

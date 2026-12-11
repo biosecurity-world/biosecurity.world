@@ -123,6 +123,6 @@ class NotionClient
 
     public function databaseUrl(): string
     {
-        return 'https://notion.so/'.$this->databaseId;
+        return config()->string('services.notion.public_url');
     }
 }

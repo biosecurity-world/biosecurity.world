@@ -83,7 +83,7 @@
                 </li>
                 <li>
                     <a
-                        href="https://notion.so/{{ config("services.notion.database") }}"
+                        href="{{ config("services.notion.public_url") }}"
                         class="text-ink-muted inline-flex text-sm whitespace-nowrap underline"
                         target="_blank"
                         rel="noopener noreferrer"

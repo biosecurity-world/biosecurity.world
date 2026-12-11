@@ -38,6 +38,10 @@ return [
     'notion' => [
         'database' => env('NOTION_DATABASE'),
         'token' => env('NOTION_TOKEN'),
+        // The database as published to the web, browsable without a Notion account:
+        // public_site hosts every published page, public_url opens the shared "Table" view.
+        'public_site' => 'https://biosecurityworld.notion.site',
+        'public_url' => 'https://biosecurityworld.notion.site/24326cc06be04b34a48076a260482c7b?v=1335ef216bed477f930de7c35d5a36e9',
     ],
 
     'logo_dev' => [

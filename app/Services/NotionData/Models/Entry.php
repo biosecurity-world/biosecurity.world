@@ -54,9 +54,16 @@ class Entry
         };
     }
 
+    /** The page in the Notion app, for maintainers who edit it. */
     public function notionUrl(): string
     {
         return sprintf('https://notion.so/%s', str_replace('-', '', IdMap::find($this->id)));
+    }
+
+    /** The page on the published Notion site, readable without a Notion account. */
+    public function publicUrl(): string
+    {
+        return sprintf('%s/%s', config()->string('services.notion.public_site'), str_replace('-', '', IdMap::find($this->id)));
     }
 
     public function host(): string

@@ -94,7 +94,7 @@ class ExportData extends Command
                 $this->categoryTrail($entry, $categoriesById),
                 $this->cleanDescription($entry->description->toString()),
                 $entry->createdAt->format(\DateTimeInterface::ATOM),
-                $entry->notionUrl(),
+                $entry->publicUrl(),
             ]);
             $count++;
         }

@@ -135,7 +135,7 @@
             <footer class="border-sand-300 bg-card flex flex-wrap items-center gap-4 border-t px-6 py-3">
                 <a
                     class="text-ink-muted inline-flex items-center text-sm underline"
-                    href="{{ $entry->notionUrl() }}"
+                    href="{{ $entry->publicUrl() }}"
                     target="_blank"
                     rel="noopener"
                 >

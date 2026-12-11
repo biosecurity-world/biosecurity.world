@@ -11,7 +11,7 @@
             <li class="block flex-1" aria-hidden="true"></li>
             <li class="inline">
                 <a
-                    href="https://notion.so/{{ config("services.notion.database") }}"
+                    href="{{ config("services.notion.public_url") }}"
                     target="_blank"
                     rel="noopener noreferrer"
                     class="bg-primary-700 hover:bg-primary-800 mr-4 inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-medium text-white transition focus:outline-hidden lg:mr-0"
