@@ -46,12 +46,15 @@
                             ></span>
                             <span class="relative inline-flex h-2 w-2 rounded-full bg-green-500"></span>
                         </span>
-                        <time
-                            datetime="{{ $deployedAt->toIso8601String() }}"
-                            title="{{ $deployedAt->diffForHumans() }}"
-                        >
-                            Updated {{ $deployedAt->format("M j, Y") }}
-                        </time>
+                        {{-- welcome-ui.ts re-renders this date in the visitor's time zone (it is built in UTC) --}}
+                        <span>
+                            Updated
+                            <time
+                                datetime="{{ $deployedAt->toIso8601String() }}"
+                                data-local-date
+                                >{{ $deployedAt->format("M j, Y") }}</time
+                            >
+                        </span>
                     </span>
                 </div>
 

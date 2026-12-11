@@ -5,6 +5,11 @@
  * Module scripts are deferred, so the DOM is already parsed when this runs.
  */
 
+import {localizeTimes} from "@/local-dates"
+
+/* Build-time dates (UTC) shown in the visitor's time zone */
+localizeTimes()
+
 /* Collapsible bands (filter panel, FAQ) */
 function setupToggle(toggleId: string, contentId: string, chevronId: string, hintId: string) {
     const toggle = document.getElementById(toggleId)
